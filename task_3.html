@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GSAP Advanced UI</title>
+
+<!-- GSAP CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+<style>
+:root {
+  --bg-gradient: linear-gradient(135deg, #667eea, #764ba2);
+  --text: #fff;
+  --glass: rgba(255,255,255,0.1);
+}
+
+body.light {
+  --bg-gradient: linear-gradient(135deg, #f5f7fa, #c3cfe2);
+  --text: #222;
+  --glass: rgba(255,255,255,0.6);
+}
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI';
+  background: var(--bg-gradient);
+  color: var(--text);
+  transition: 0.4s;
+}
+
+.glass {
+  background: var(--glass);
+  backdrop-filter: blur(15px);
+  padding: 20px;
+  margin: 20px auto;
+  width: 90%;
+  max-width: 800px;
+  border-radius: 20px;
+}
+
+/* Toggle */
+.switch {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  width: 60px;
+  height: 30px;
+  background: #ccc;
+  border-radius: 30px;
+  cursor: pointer;
+}
+
+/* Carousel */
+.carousel img {
+  width: 100%;
+  height: 300px;
+  border-radius: 15px;
+  object-fit: cover;
+}
+
+/* Quiz */
+.option {
+  margin: 10px 0;
+  padding: 10px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+/* Responsive */
+@media(max-width:768px){
+  .carousel img { height:200px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="switch" onclick="toggleTheme()"></div>
+
+<h1 style="text-align:center">🚀 GSAP Stunning UI</h1>
+
+<div class="glass quiz">
+  <h2>Quiz</h2>
+  <p id="q"></p>
+  <div id="opts"></div>
+  <p id="res"></p>
+</div>
+
+<div class="glass carousel">
+  <h2>Carousel</h2>
+  <img id="img">
+</div>
+
+<div class="glass">
+  <h2>Joke API</h2>
+  <p id="joke">Click below</p>
+  <button onclick="getJoke()">Get Joke</button>
+</div>
+
+<script>
+/* ===== THEME ===== */
+function toggleTheme(){
+  document.body.classList.toggle("light");
+
+  gsap.to("body", {
+    duration: 0.5,
+    scale: 1.02,
+    yoyo: true,
+    repeat: 1
+  });
+
+  localStorage.setItem("theme",
+    document.body.classList.contains("light")?"light":"dark");
+}
+
+if(localStorage.getItem("theme")==="light"){
+  document.body.classList.add("light");
+}
+
+/* ===== QUIZ ===== */
+const data = [
+  {q:"Capital of India?", o:["Delhi","Mumbai"], a:"Delhi"},
+  {q:"JS is?", o:["Language","Browser"], a:"Language"}
+];
+
+let cur=0;
+
+function loadQ(){
+  gsap.from("#q", {opacity:0, y:20, duration:0.5});
+
+  document.getElementById("q").innerText = data[cur].q;
+  const box = document.getElementById("opts");
+  box.innerHTML="";
+
+  data[cur].o.forEach(opt=>{
+    const d=document.createElement("div");
+    d.innerText=opt;
+    d.className="option";
+
+    d.onclick=()=>{
+      document.getElementById("res").innerText =
+        opt===data[cur].a?"✅ Correct":"❌ Wrong";
+
+      gsap.to(".option", {scale:0.9, duration:0.2});
+
+      cur=(cur+1)%data.length;
+      setTimeout(loadQ,800);
+    };
+
+    box.appendChild(d);
+  });
+
+  gsap.from(".option", {
+    opacity:0,
+    y:30,
+    stagger:0.2
+  });
+}
+loadQ();
+
+/* ===== CAROUSEL ===== */
+const images=[
+  "https://picsum.photos/id/1015/800/400",
+  "https://picsum.photos/id/1016/800/400",
+  "https://picsum.photos/id/1018/800/400"
+];
+
+let i=0;
+const img=document.getElementById("img");
+
+function show(){
+  gsap.to("#img", {
+    opacity:0,
+    duration:0.5,
+    onComplete:()=>{
+      img.src=images[i];
+      gsap.to("#img",{opacity:1,duration:0.5});
+    }
+  });
+}
+
+function next(){
+  i=(i+1)%images.length;
+  show();
+}
+
+setInterval(next,3000);
+show();
+
+/* ===== API ===== */
+async function getJoke(){
+  const res = await fetch("https://official-joke-api.appspot.com/random_joke");
+  const d = await res.json();
+
+  gsap.from("#joke", {opacity:0, y:20});
+  document.getElementById("joke").innerText =
+    d.setup + " 😂 " + d.punchline;
+}
+
+/* ===== PAGE LOAD ANIMATION ===== */
+gsap.from("h1", {y:-50, opacity:0, duration:1});
+gsap.from(".glass", {
+  opacity:0,
+  y:50,
+  duration:1,
+  stagger:0.3
+});
+</script>
+
+</body>
+</html>
